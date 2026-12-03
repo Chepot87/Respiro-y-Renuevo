@@ -1227,9 +1227,9 @@ html {
 /* Decorative botanical signature: three selected spaces, never the official logo. */
 .essence-watermark,.home-content .featured-event,.retreat-transition { position:relative; isolation:isolate; overflow:hidden; }
 .essence-watermark::before,.home-content .featured-event::before,.retreat-transition::before { content:""; position:absolute; z-index:-1; pointer-events:none; background:url("assets/brand-watermark.webp") center / contain no-repeat; aspect-ratio:1; }
-.essence-watermark::before { width:min(690px,92%); left:50%; top:48%; transform:translate(-50%,-50%); opacity:.055; }
+.essence-watermark::before { inset: 8px 0; width: auto; max-width: 690px; margin-inline: auto; aspect-ratio: auto; opacity: .055; }
 .essence-watermark .home-visuals { grid-template-columns:repeat(3,minmax(0,245px)); gap:20px; }
 .home-content .featured-event::before { width:clamp(220px,36vw,400px); right:-90px; bottom:-175px; opacity:.045; }
 .retreat-transition::before { width:clamp(260px,35vw,430px); left:-145px; bottom:-190px; opacity:.045; }
-@media(max-width:760px) { .essence-watermark::before { width:min(560px,115%); top:36%; opacity:.045; } .essence-watermark .home-visuals { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; } .home-content .featured-event::before { right:-95px; bottom:-100px; opacity:.035; } .retreat-transition::before { left:-100px; bottom:-130px; opacity:.035; } }
+@media(max-width:760px) { .essence-watermark::before { max-width: 560px; opacity: .045; } .essence-watermark .home-visuals { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; } .home-content .featured-event::before { right:-95px; bottom:-100px; opacity:.035; } .retreat-transition::before { left:-100px; bottom:-130px; opacity:.035; } }
 @media(max-width:480px) { .essence-watermark .home-visuals { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; } .essence-watermark .home-visuals figcaption { font-size:11px; overflow-wrap:anywhere; } }

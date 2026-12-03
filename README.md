@@ -1,32 +1,12 @@
 # Respiro y Renuevo
 
-Primera base local de la página Experiencias Privadas, en HTML, CSS y JavaScript sin dependencias.
+Sitio estático bilingüe (ES principal, EN secundario), sin dependencias de ejecución. Propuesta independiente de portafolio por Norvak Web, publicada para demostración. No es el sitio oficial del negocio.
 
-Abre `index.html` en un navegador o utiliza Live Server desde VS Code.
+## Abrir y trabajar
+Abre `index.html` en Chrome o usa Live Server en VS Code. Las 11 páginas HTML están en la raíz; `styles.css` y `script.js` son compartidos. `assets/curated/` contiene fotografías seleccionadas y adaptaciones visuales y `assets/originals/` conserva los tres originales Wix y la alternativa sin mostrarlos. El logo, las dos fuentes y los dos SVG de relieve son recursos de identidad activos.
 
-## Archivos
-- `index.html`: estructura y contenido bilingüe.
-- `styles.css`: colores, tipografía, diseño y adaptación móvil.
-- `script.js`: menú móvil y aviso del formulario de demostración.
-- `assets/`: logo, fotografía y fuentes descargados del sitio actual.
-- `reference.html`: captura del HTML original para consultar la referencia.
+## Navegación común
+Edita `templates/header.html` y `templates/footer.html`; ejecuta `node tools/sync-layout.cjs` para sincronizar las 11 páginas. El HTML estático generado funciona sin JavaScript para navegación y contenido español. El JS añade cambio de idioma y menú móvil.
 
-## Identidad observada
-Fuente: https://www.respiroyrenuevo.com/experiencias-privadas (8 de octubre de 2026).
-- Verde: `#09403A`.
-- Dorado: `#ED920E`.
-- Blanco: `#FFFFFF`.
-- Crema: `#FFF7F2`.
-- Título: The Seasons y Breathing, archivos servidos por el sitio original.
-
-## Páginas propias
-- `index.html`: Inicio.
-- `retiros-y-eventos.html`: Retiros y eventos.
-- `experiencias-privadas.html`: Experiencias privadas (la página que trabajamos primero).
-- `nosotros.html`: Historia, valores y fundadora.
-- `contacto.html`: Contacto.
-- `terminos.html`, `privacidad.html`, `accesibilidad.html`: información de esta vista previa; condiciones de reserva pendientes.
-
-Todos los enlaces del header y los enlaces internos del footer permanecen en este proyecto. Solo las redes sociales llevan a servicios externos. El idioma elegido se conserva al navegar. No se muestran fechas ni reservas de eventos sin confirmar.
-
-Esta base reproduce identidad y contenido; todavía no es una réplica exacta píxel por píxel. Algunos textos usan fuentes de respaldo. Confirmar las licencias de las fuentes antes de publicar. El formulario no tiene backend y no envía datos. El widget Wix no se incluye.
+## Fuentes y pendientes
+Textos: informe de investigación 2026-12-03. Fotografías: curaduría visual 2026-12-03. La documentación de investigación y los pendientes editoriales se conservan localmente. Los canales de contacto son directos, no existe formulario ni backend activo.

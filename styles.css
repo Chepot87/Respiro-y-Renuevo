@@ -143,7 +143,7 @@ button {
 }
 .hero {
   height: 390px;
-  background: linear-gradient(#0002,#0002),url('assets/curated/inicio-bosque-hero.jpg') center center/cover;
+  background: linear-gradient(#0002,#0002),url('assets/curated/inicio-bosque-hero.webp') center center/cover;
   color: white;
   padding: 24px max(8%,calc((100vw - 920px)/2));
   overflow: hidden;
@@ -991,7 +991,7 @@ html {
 }
 /* Curaduría visual 2026-12-03. Only supplied photographs. */
 .verified-hero {
-  background: linear-gradient(#001b1785,#001b1790),url("assets/curated/inicio-bosque-hero.jpg") center 53%/cover;
+  background: linear-gradient(#001b1785,#001b1790),url("assets/curated/inicio-bosque-hero.webp") center 53%/cover;
 }
 .curated-photo {
   margin: 0;

@@ -1,0 +1,105 @@
+name: Norvak Batch 02 image optimization
+on:
+  push:
+    branches: [qa/batch-02-performance]
+    paths: ['.github/workflows/norvak-batch-02.yml']
+permissions:
+  contents: write
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install image processing dependencies
+        run: |
+          python3 -m venv /tmp/norvak-image-venv
+          /tmp/norvak-image-venv/bin/pip install Pillow
+      - name: Convert, verify and commit scoped assets
+        shell: bash
+        run: |
+          /tmp/norvak-image-venv/bin/python - '["assets/curated/inicio-bosque-hero.jpg","assets/curated/privadas-yoga-retiro-privado.jpg"]' '["styles.css","experiencias-privadas.html"]' <<'PY'
+          import hashlib, io, json, math, re, subprocess, sys
+          from pathlib import Path
+          from PIL import Image, ImageChops
+          
+          files = json.loads(sys.argv[1])
+          docs = json.loads(sys.argv[2])
+          def digest(p):
+              return hashlib.sha256(p.read_bytes()).hexdigest()
+          def score(a,b):
+              diff = ImageChops.difference(a.convert('RGB'),b.convert('RGB'))
+              hist = diff.histogram()
+              mse = sum((i % 256)**2*v for i,v in enumerate(hist))/(a.width*a.height*3)
+              return 99.0 if mse == 0 else 10*math.log10(255**2/mse)
+          def replace_refs(s,old,new):
+              # Preserve metadata and favicon declarations exactly.
+              segments=re.split(r'(<meta\b[^>]*>|<link\b[^>]*>)',s,flags=re.I)
+              count=0
+              for i,part in enumerate(segments):
+                  if i%2: continue
+                  segments[i],n=re.subn(r'(?<![\w/.-])'+re.escape(old)+r'(?![\w./-])',lambda _:new,part)
+                  count+=n
+              return ''.join(segments),count
+          orig={x:digest(Path(x)) for x in files}
+          results=[]
+          staged=[]
+          for old in files:
+              p=Path(old)
+              dst=p.with_suffix('.webp')
+              if dst.exists(): raise RuntimeError(f'Output already exists: {dst}')
+              before=p.stat().st_size
+              with Image.open(p) as source:
+                  source.load()
+                  if getattr(source,'n_frames',1)!=1: raise RuntimeError(f'Animated asset: {old}')
+                  im=source.convert('RGBA' if 'A' in source.getbands() or 'transparency' in source.info else 'RGB')
+                  opts={k:source.info[k] for k in ('icc_profile','exif') if source.info.get(k)}
+                  candidates=[]
+                  logo='logo' in p.name.lower()
+                  for q in ([None,96,94,92] if logo else [88,92,95,97,None]):
+                      buf=io.BytesIO()
+                      if q is None: im.save(buf,'WEBP',lossless=True,method=6,exact=True,**opts)
+                      else: im.save(buf,'WEBP',quality=q,alpha_quality=100,method=6,exact=True,**opts)
+                      raw=buf.getvalue()
+                      with Image.open(io.BytesIO(raw)) as check:
+                          check.load()
+                          if check.size!=im.size: continue
+                          if im.mode=='RGBA' and ImageChops.difference(im.getchannel('A'),check.convert('RGBA').getchannel('A')).getbbox(): continue
+                          if check.getexif().get(274,1)!=source.getexif().get(274,1): continue
+                          psnr=score(im,check)
+                          if psnr >= (44 if logo else 38) and len(raw)<before:
+                              candidates.append((len(raw),raw,psnr,q))
+                              if q is None and logo: break
+                  if not candidates:
+                      results.append(dict(path=old,before=before,after=before,status='retained',reason='No smaller candidate meeting quality gate'))
+                      continue
+                  size,raw,psnr,q=min(candidates,key=lambda x:x[0])
+              changes={}
+              refs=0
+              for name in docs:
+                  doc=Path(name)
+                  s=doc.read_bytes().decode('utf-8')
+                  replaced,n=replace_refs(s,old,dst.as_posix())
+                  if n: changes[doc]=replaced;refs+=n
+              if not refs:
+                  results.append(dict(path=old,before=before,after=before,status='retained',reason='No replaceable references'))
+                  continue
+              dst.write_bytes(raw)
+              for doc,s in changes.items():
+                  doc.write_bytes(s.encode('utf-8'))
+                  staged.append(doc.as_posix())
+              staged.append(dst.as_posix())
+              results.append(dict(path=old,optimized=dst.as_posix(),before=before,after=size,psnr=round(psnr,2),quality='lossless' if q is None else q,references=refs,status='optimized'))
+          for old,h in orig.items():
+              if digest(Path(old))!=h: raise RuntimeError(f'Original changed: {old}')
+          for r in results:
+              print('NORVAK_IMAGE '+json.dumps(r),flush=True)
+          before=sum(x['before'] for x in results)
+          after=sum(x['after'] for x in results)
+          print('NORVAK_TOTAL '+json.dumps(dict(before=before,after=after,saved=before-after,optimized=sum(x['status']=='optimized' for x in results),retained=sum(x['status']=='retained' for x in results),originals_verified=len(orig))),flush=True)
+          if not staged: raise RuntimeError('No approved image could be optimized')
+          subprocess.run(['git','add','--',*sorted(set(staged))],check=True)
+          subprocess.run(['git','-c','user.name=Norvak QA','-c','user.email=41898282+github-actions[bot]@users.noreply.github.com','commit','-m','Optimize production images while retaining originals'],check=True)
+          subprocess.run(['git','push','origin','HEAD:refs/heads/qa/batch-02-performance'],check=True)
+          
+          PY
